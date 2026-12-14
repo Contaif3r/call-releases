@@ -26,17 +26,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          - name: windows
+            os: windows-latest
             script: dist
             files: |
               dist/*.exe
               dist/*.blockmap
               dist/latest.yml
-          - os: macos-latest
+          - name: mac
+            os: macos-latest
             script: dist:mac
             files: |
               dist/*.dmg
               dist/*.zip
+          # Mac antigo (macOS 10.15 Catalina e 11 Big Sur): só Intel, com o Electron 32.
+          - name: mac-catalina
+            os: macos-latest
+            script: dist:mac-legacy
+            files: |
+              dist/*-mac-catalina.dmg
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +96,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: call-${{ matrix.os }}
+          name: call-${{ matrix.name }}
           path: ${{ matrix.files }}
           if-no-files-found: error
           retention-days: 7
